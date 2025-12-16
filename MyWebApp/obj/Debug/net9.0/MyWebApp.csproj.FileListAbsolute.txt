@@ -101,3 +101,7 @@ C:\code\Project1\MyWebApp\bin\Debug\net9.0\MySqlConnector.dll
 C:\code\Project1\MyWebApp\bin\Debug\net9.0\Pomelo.EntityFrameworkCore.MySql.dll
 C:\code\Project1\MyWebApp\obj\Debug\net9.0\MyWebApp.csproj.AssemblyReference.cache
 C:\code\Project1\MyWebApp\obj\Debug\net9.0\MyWebApp.csproj.Up2Date
+C:\code\Project1\MyWebApp\obj\Debug\net9.0\MyWebApp.sourcelink.json
+C:\code\Project1\MyWebApp\bin\Debug\net9.0\BouncyCastle.Cryptography.dll
+C:\code\Project1\MyWebApp\bin\Debug\net9.0\MailKit.dll
+C:\code\Project1\MyWebApp\bin\Debug\net9.0\MimeKit.dll

@@ -3,11 +3,21 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Security.Cryptography;
+using MyWebApp.Services;
 
 namespace MyWebApp.Pages.OTP
 {
     public class SendOTP : PageModel
     {
+        private readonly EmailService _emailService;
+        private readonly ILogger<SendOTP> _logger;
+
+        public SendOTP(EmailService emailService, ILogger<SendOTP> logger)
+        {
+            _emailService = emailService;
+            _logger = logger;
+        }
+
         [BindProperty, Required(ErrorMessage = "กรุณากรอกอีเมล"), EmailAddress(ErrorMessage = "รูปแบบอีเมลไม่ถูกต้อง")]
         public string Email { get; set; } = "";
 
@@ -31,7 +41,7 @@ namespace MyWebApp.Pages.OTP
         {
         }
 
-        public IActionResult OnPostSend()
+        public async Task<IActionResult> OnPostSendAsync()
         {
             ModelState.Remove("UserEnteredOtp");
             ModelState.Remove("GeneratedOtp");
@@ -40,8 +50,21 @@ namespace MyWebApp.Pages.OTP
             if (ModelState.IsValid)
             {
                 GenerateNewOtp();
-                Message = $"ส่ง OTP ไปที่อีเมล {Email} เรียบร้อยแล้ว";
-                IsSuccess = true;
+                
+                var emailSent = await _emailService.SendOtpEmailAsync(Email, GeneratedOtp);
+                
+                if (emailSent)
+                {
+                    Message = $"ส่ง OTP ไปที่อีเมล {Email} เรียบร้อยแล้ว กรุณาตรวจสอบอีเมลของคุณ";
+                    IsSuccess = true;
+                }
+                else
+                {
+                    Message = "เกิดข้อผิดพลาดในการส่งอีเมล กรุณาลองใหม่อีกครั้ง";
+                    IsSuccess = false;
+                    IsOtpSent = false;
+                    GeneratedOtp = "";
+                }
             }
             else
             {
@@ -51,7 +74,7 @@ namespace MyWebApp.Pages.OTP
             return Page();
         }
 
-        public IActionResult OnPostResend()
+        public async Task<IActionResult> OnPostResendAsync()
         {
             ModelState.Remove("GeneratedOtp");
             ModelState.Remove("UserEnteredOtp");
@@ -59,8 +82,22 @@ namespace MyWebApp.Pages.OTP
             ModelState.Remove("Message");
 
             GenerateNewOtp();
-            Message = "ส่งรหัส OTP ใหม่ให้แล้ว";
-            IsSuccess = true;
+            
+            var emailSent = await _emailService.SendOtpEmailAsync(Email, GeneratedOtp);
+            
+            if (emailSent)
+            {
+                Message = "ส่งรหัส OTP ใหม่ไปที่อีเมลของคุณแล้ว กรุณาตรวจสอบอีเมล";
+                IsSuccess = true;
+            }
+            else
+            {
+                Message = "เกิดข้อผิดพลาดในการส่งอีเมล กรุณาลองใหม่อีกครั้ง";
+                IsSuccess = false;
+                IsOtpSent = false;
+                GeneratedOtp = "";
+            }
+            
             return Page();
         }
 
